@@ -49,3 +49,8 @@ coverage/
 playwright-report/
 test-results/
 playwright/.cache/
+/src/generated/prisma
+
+# Public MySQL CA certificate
+!certs/
+!certs/mysql-ca.pem
