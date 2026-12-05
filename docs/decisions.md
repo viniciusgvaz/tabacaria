@@ -46,3 +46,104 @@ Versão 0.3 — 30/11/2026 — rascunho para validação. As 42 decisões estão
 | DEC-040 | B     | Testes automatizados completos                       |
 | DEC-041 | A     | GitHub + deploy Vercel; testes iniciados manualmente |
 | DEC-042 | B     | Sentry + monitoramento nativo                        |
+
+
+## DEC-044 — Matriz de permissões RBAC
+
+Status: APROVADA
+Data: 05/12/2026
+Opção escolhida: A
+
+### Decisão
+
+Implementar controle de acesso baseado em papéis (RBAC),
+com permissões estáticas centralizadas em TypeScript.
+
+Papéis disponíveis:
+
+- ADMIN: acesso administrativo completo.
+- EMPLOYEE: acesso operacional restrito.
+
+### Matriz de permissões
+
+| Permissão | ADMIN | EMPLOYEE |
+|---|---|---|
+| dashboard:view | Sim | Sim |
+| orders:view | Sim | Sim |
+| orders:confirm | Sim | Sim |
+| orders:update_status | Sim | Sim |
+| orders:create_manual | Sim | Sim |
+| orders:cancel_pending | Sim | Sim |
+| orders:cancel_confirmed | Sim | Não |
+| products:view | Sim | Sim |
+| products:create | Sim | Não |
+| products:update | Sim | Não |
+| products:deactivate | Sim | Não |
+| categories:manage | Sim | Não |
+| inventory:view | Sim | Sim |
+| inventory:adjust | Sim | Não |
+| inventory:movements_view | Sim | Sim |
+| promotions:manage | Sim | Não |
+| banners:manage | Sim | Não |
+| delivery:regions_manage | Sim | Não |
+| payments:methods_manage | Sim | Não |
+| store:hours_manage | Sim | Não |
+| store:pause | Sim | Não |
+| store:branding_manage | Sim | Não |
+| financial:view | Sim | Não |
+| notifications:view | Sim | Sim |
+| users:manage | Sim | Não |
+| audit:logs_view | Sim | Não |
+
+### Regras de segurança
+
+- Aplicar o princípio de menor privilégio.
+- Negar acessos por padrão.
+- Validar a autorização no servidor.
+- Consultar o papel do usuário no MySQL.
+- Não confiar em permissões enviadas pelo cliente.
+- Bloquear usuários inativos.
+- Bloquear usuários sem vínculo no MySQL.
+- Rejeitar papéis e permissões desconhecidos.
+- Validar separadamente as transições de pedidos.
+- Não utilizar a interface como única barreira de acesso.
+
+### Implementação
+
+Arquivos:
+
+- src/lib/auth/permissions.ts
+- src/lib/auth/rbac.ts
+- src/lib/auth/authorization.ts
+
+Funções de autorização:
+
+- requireAuthenticatedUser()
+- requirePermission()
+- requireAllPermissions()
+- requireAnyPermission()
+
+Respostas de autorização:
+
+- 401: usuário não autenticado ou inativo.
+- 403: usuário sem a permissão necessária ou papel inválido.
+
+### Validação
+
+- 30 testes unitários de RBAC aprovados.
+- 18 testes unitários de autorização aprovados.
+- Testes com ADMIN aprovados.
+- Testes com EMPLOYEE aprovados.
+- Testes sem autenticação aprovados.
+- Testes com usuários inativos aprovados.
+- Testes com usuários sem vínculo no MySQL aprovados.
+
+### Impacto arquitetural
+
+Nenhuma alteração no schema Prisma.
+
+A autorização deverá ser aplicada nas rotas,
+Server Actions e operações protegidas.
+
+A proteção centralizada das rotas administrativas
+será implementada na TASK-027.
