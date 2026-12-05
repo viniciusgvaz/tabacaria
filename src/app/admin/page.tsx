@@ -1,17 +1,16 @@
 
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 
-import { getAuthenticatedUser } from "@/lib/auth/session";
+import { ShieldCheck } from "lucide-react";
+import { requirePagePermission } from "@/lib/auth/page-guard";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+
 import { LogoutButton } from "@/components/auth/logout-button";
 
 async function AdminContent() {
-  const user = await getAuthenticatedUser();
-
-  if (!user) {
-    redirect("/auth/login");
-  }
+  const user = await requirePagePermission(
+  PERMISSIONS.DASHBOARD_VIEW
+);
 
   return (
     <main className="min-h-dvh bg-background">

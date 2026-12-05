@@ -294,3 +294,83 @@ A EPIC-02 permanece incompleta.
 
 Não realizar merge na main antes de concluir
 os critérios de aceitação da EPIC-02.
+
+### EPIC-02 — Database & Authentication
+
+Status: EM DESENVOLVIMENTO
+Progresso: 12/16 tarefas (75%)
+
+- [x] TASK-026 — Implementar RBAC
+- [ ] TASK-027 — Proteger rotas administrativas
+- [ ] TASK-028 — Implementar auditoria
+- [ ] TASK-029 — Executar testes de integração
+- [ ] TASK-030 — Commit e merge da EPIC-02
+
+## Atualização de continuidade — 05/12/2026
+
+### Status atual
+
+- EPIC-01 — Foundation: 100%.
+- EPIC-02 — Database & Authentication: 81,25% (13/16).
+- TASK-026 — RBAC: concluída.
+- TASK-027 — Proteção de rotas: concluída.
+- TASK-028 — Audit Logs: 81,82% (9/11).
+
+### Implementações realizadas
+
+- Controle de acesso RBAC.
+- 26 permissões para ADMIN e 10 para EMPLOYEE.
+- Proteção de páginas administrativas e APIs.
+- Sistema centralizado de auditoria.
+- Sanitização e validação de metadados.
+- Auditoria de login, logout e recuperação de senha.
+- Auditoria de falhas de autorização e CSRF.
+- Suporte à auditoria transacional.
+- Serviço protegido de consulta de registros.
+- Filtros e paginação de registros de auditoria.
+
+### Testes
+
+- 14 arquivos de testes aprovados.
+- 363 testes automatizados aprovados.
+- Taxa de aprovação: 100%.
+- Persistência dos eventos de autenticação e auditoria validada no MySQL.
+
+### Ambiente de desenvolvimento
+
+- Novo diretório local: C:\Projetos\tabacaria.
+- Projeto removido do OneDrive devido aos conflitos de permissão.
+- WSL instalado, conforme confirmação do desenvolvedor.
+- Docker Desktop ainda precisa ser configurado e validado.
+
+### Próxima tarefa
+
+TASK-028.10.1 — Configurar ambiente de testes de integração.
+
+1. Validar a instalação do WSL 2.
+2. Instalar o Docker Desktop.
+3. Executar docker run hello-world.
+4. Criar docker-compose.test.yml.
+5. Configurar um MySQL isolado para testes.
+6. Configurar as variáveis do ambiente de testes.
+7. Validar persistência, integridade referencial, commit, rollback e consultas.
+
+### Pendências técnicas
+
+- Testes de integração com MySQL.
+- Reforço da coerência semântica dos metadados de auditoria.
+- Política de retenção dos registros.
+- Rate limiting.
+- Monitoramento de falhas de auditoria.
+- Rotação das credenciais do banco de desenvolvimento.
+- Finalização da documentação SDD.
+- TASK-029 — Testes de integração da EPIC-02.
+- TASK-030 — Commit final e merge.
+
+### Orientações de continuidade
+
+Continuar seguindo a metodologia Spec Driven Development e consultar o AGENTS.md e os documentos da pasta docs.
+
+Não executar testes destrutivos no banco de desenvolvimento do Railway.
+
+Não realizar merge com a main antes da conclusão e validação da EPIC-02.

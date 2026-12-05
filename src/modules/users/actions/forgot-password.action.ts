@@ -3,6 +3,14 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { forgotPasswordSchema } from "@/schemas/auth.schema";
+import { safeCreateAuditLog } from "@/modules/audit/audit.service";
+
+import {
+  AUDIT_ACTIONS,
+  AUDIT_ENTITIES,
+} from "@/modules/audit/audit.types";
+
+
 
 export type ForgotPasswordState = {
   success: boolean;
@@ -47,6 +55,19 @@ export async function forgotPasswordAction(
     ).toString();
 
     const supabase = await createClient();
+
+
+await safeCreateAuditLog({
+  actorId: null,
+  action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_REQUESTED,
+  entityType: AUDIT_ENTITIES.AUTH,
+  entityId: null,
+  changes: {
+    method: "EMAIL_RECOVERY",
+    status: "REQUESTED",
+  },
+});
+
 
     const { error } =
       await supabase.auth.resetPasswordForEmail(

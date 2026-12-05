@@ -16,8 +16,43 @@ import {
   registerRecoveryGrant,
 } from "@/lib/auth/recovery-grant";
 
+import {
+  safeCreateAuditLog,
+} from "@/modules/audit/audit.service";
+
+import {
+  AUDIT_ACTIONS,
+  AUDIT_ENTITIES,
+} from "@/modules/audit/audit.types";
+
+type RecoveryFailureReason =
+  | "INVALID_TOKEN"
+  | "EXPIRED_TOKEN"
+  | "USER_NOT_FOUND"
+  | "USER_INACTIVE"
+  | "INVALID_RECOVERY_SESSION"
+  | "PROVIDER_ERROR"
+  | "INTERNAL_ERROR";
+
+async function auditRecoveryFailure(
+  reason: RecoveryFailureReason
+): Promise<void> {
+  await safeCreateAuditLog({
+    actorId: null,
+    action: AUDIT_ACTIONS.AUTH_PASSWORD_RESET_FAILED,
+    entityType: AUDIT_ENTITIES.AUTH,
+    entityId: null,
+    changes: {
+      method: "EMAIL_RECOVERY",
+      reason,
+      status: "FAILED",
+    },
+  });
+}
+
 export async function POST(request: NextRequest) {
-  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const configuredAppUrl =
+    process.env.NEXT_PUBLIC_APP_URL;
 
   if (!configuredAppUrl) {
     return NextResponse.json(
@@ -26,33 +61,42 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const allowedOrigin = new URL(configuredAppUrl).origin;
-  const requestOrigin = request.headers.get("origin");
+  const allowedOrigin =
+    new URL(configuredAppUrl).origin;
+
+  const requestOrigin =
+    request.headers.get("origin");
+
+  // Protecao contra CSRF
   
+if (requestOrigin !== allowedOrigin) {
+  await safeCreateAuditLog({
+    actorId: null,
+    action: AUDIT_ACTIONS.AUTH_ACCESS_DENIED,
+    entityType: AUDIT_ENTITIES.AUTH,
+    entityId: null,
+    changes: {
+      reason: "INVALID_ORIGIN",
+      httpStatus: 403,
+      status: "DENIED",
+    },
+  });
 
-  if (requestOrigin !== allowedOrigin) {
-    return NextResponse.json(
-      { message: "Origem da requisicao nao autorizada." },
-      {
-        status: 403,
-        headers: {
-          "Cache-Control": "private, no-store",
-        },
-      }
-    );
-  }
+  return NextResponse.json(
+    {
+      message: "Origem da requisicao nao autorizada.",
+    },
+    {
+      status: 403,
+      headers: {
+        "Cache-Control": "private, no-store",
+      },
+    }
+  );
+}
 
-  const formData = await request.formData();
 
-
-  const tokenHash = formData.get("token_hash");
-  const type = formData.get("type");
-
- 
-
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL ??
-    "http://localhost:3000";
+  const appUrl = configuredAppUrl;
 
   const errorUrl = new URL(
     "/auth/forgot-password?error=invalid_link",
@@ -82,11 +126,27 @@ export async function POST(request: NextRequest) {
 
   await clearRecoverySession();
 
+  let formData: FormData;
+
+  try {
+    formData = await request.formData();
+  } catch {
+    await auditRecoveryFailure("INVALID_TOKEN");
+
+    return respond(errorUrl);
+  }
+
+  const tokenHash = formData.get("token_hash");
+  const type = formData.get("type");
+
+  // Validacao dos parametros recebidos
   if (
-  typeof tokenHash !== "string" ||
-  !tokenHash ||
-  type !== "recovery"
-) {
+    typeof tokenHash !== "string" ||
+    !tokenHash ||
+    type !== "recovery"
+  ) {
+    await auditRecoveryFailure("INVALID_TOKEN");
+
     return respond(errorUrl);
   }
 
@@ -95,13 +155,21 @@ export async function POST(request: NextRequest) {
   try {
     const { data, error } =
       await supabase.auth.verifyOtp({
-        
         token_hash: tokenHash,
         type: "recovery",
       });
 
-
+    // Token invalido, expirado ou falha no provedor
     if (error || !data.user || !data.session) {
+      await auditRecoveryFailure(
+        error?.code === "otp_expired"
+          ? "EXPIRED_TOKEN"
+          : error?.code === "validation_failed" ||
+              error?.code === "bad_json"
+            ? "INVALID_TOKEN"
+            : "PROVIDER_ERROR"
+      );
+
       return respond(errorUrl);
     }
 
@@ -114,68 +182,72 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    // Usuario inexistente ou inativo
     if (!internalUser?.active) {
-      await supabase.auth.signOut({ scope: "local" });
+      await supabase.auth.signOut({
+        scope: "local",
+      });
+
+      await auditRecoveryFailure(
+        !internalUser
+          ? "USER_NOT_FOUND"
+          : "USER_INACTIVE"
+      );
+
       return respond(errorUrl);
     }
 
-    const claimsResult = await supabase.auth.getClaims();
+    const claimsResult =
+      await supabase.auth.getClaims();
+
     const claims = claimsResult.data?.claims;
 
+    // Validacao da sessao de recuperacao
     if (
       claimsResult.error ||
       claims?.sub !== data.user.id ||
       typeof claims.session_id !== "string"
     ) {
-      await supabase.auth.signOut({ scope: "local" });
+      await supabase.auth.signOut({
+        scope: "local",
+      });
+
+      await auditRecoveryFailure(
+        "INVALID_RECOVERY_SESSION"
+      );
+
       return respond(errorUrl);
     }
 
-    console.log("[RECOVERY] Registrando autorizacao no MySQL...");
+    // Registrar autorizacao temporaria no MySQL
+    await registerRecoveryGrant(
+      data.user.id,
+      claims.session_id
+    );
 
-await registerRecoveryGrant(
-  data.user.id,
-  claims.session_id
-);
-
-console.log("[RECOVERY] Autorizacao registrada com sucesso.");
-console.log("[RECOVERY] Criando cookie de recuperacao...");
-
-await createRecoverySession(
-  data.user.id,
-  claims.session_id
-);
-
-console.log("[RECOVERY] Cookie criado com sucesso.");
+    // Criar sessao temporaria de recuperacao
+    await createRecoverySession(
+      data.user.id,
+      claims.session_id
+    );
 
     return respond(successUrl);
-  } catch (error) {
+  } catch {
     console.error(
-  "[RECOVERY] Mensagem da excecao:",
-  error instanceof Error
-    ? error.message
-    : "Erro desconhecido"
-);
-  console.error(
-    "[RECOVERY] Tipo da excecao:",
-    error instanceof Error ? error.name : "UnknownError"
-  );
+      "[RECOVERY] Falha interna na validacao da recuperacao."
+    );
 
-  console.error(
-    "[RECOVERY] Codigo da excecao:",
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error
-      ? error.code
-      : "UNKNOWN"
-  );
     await clearRecoverySession();
 
     try {
-      await supabase.auth.signOut({ scope: "local" });
+      await supabase.auth.signOut({
+        scope: "local",
+      });
     } catch {
       // A autorizacao temporaria ja foi removida.
     }
+
+    await auditRecoveryFailure("INTERNAL_ERROR");
 
     return respond(errorUrl);
   }
