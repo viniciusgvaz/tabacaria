@@ -374,3 +374,41 @@ Continuar seguindo a metodologia Spec Driven Development e consultar o AGENTS.md
 Não executar testes destrutivos no banco de desenvolvimento do Railway.
 
 Não realizar merge com a main antes da conclusão e validação da EPIC-02.
+## Atualização de continuidade — Nicolas — 06/12/2026
+
+### Implementações realizadas
+
+- Clonagem e configuração do ambiente de desenvolvimento.
+- Atualização do Node.js para v26.14.0 e npm para 11.21.3.
+- Instalação e configuração do Docker Desktop.
+- Criação do container MySQL 8.4 para testes de integração.
+- Criação do docker-compose.test.yml.
+- Criação do database-config.ts.
+- Adaptação do prisma7.config.ts para suportar o ambiente de testes.
+- Adaptação do cliente Prisma para conexão local isolada.
+- Preservação da conexão TLS com o Railway.
+- Proteção contra utilização indevida do banco de testes em produção.
+
+### Validações
+
+- 14 suítes de testes aprovadas.
+- 363 testes automatizados aprovados.
+- Taxa de aprovação: 100%.
+
+### Próxima etapa
+
+- Confirmar o funcionamento do container MySQL.
+- Aplicar e validar as migrations no banco tabacaria_test.
+- Testar as proteções de isolamento do banco.
+- Implementar testes de integração de persistência, integridade referencial, commit e rollback.
+- Finalizar a TASK-028.10.
+
+### Pendências
+
+- Acesso às credenciais do Railway e Supabase.
+- Confirmação das migrations no MySQL local.
+- Revisão dos scripts de instalação das dependências npm.
+- Finalização da TASK-028.
+- TASK-029 e TASK-030.
+
+Não realizar merge com a main antes da conclusão da EPIC-02.

@@ -4,18 +4,26 @@ import { PrismaClient } from "../generated/prisma/client";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import {
+  isTestDatabaseMode,
+  validateDatabaseUrl,
+} from "./database-config";
+
+const testMode = isTestDatabaseMode();
+
 function createPrismaClient() {
   const databaseUrl = process.env.DATABASE_URL;
 
   if (!databaseUrl) {
-    throw new Error("DATABASE_URL nao configurada.");
+    throw new Error(
+      "DATABASE_URL nao configurada."
+    );
   }
 
-  const url = new URL(databaseUrl);
-
-  if (url.protocol !== "mysql:") {
-    throw new Error("Protocolo de banco de dados invalido.");
-  }
+  const url = validateDatabaseUrl(
+    databaseUrl,
+    testMode
+  );
 
   const certificatePath = resolve(
     process.cwd(),
@@ -28,7 +36,9 @@ function createPrismaClient() {
     port: Number(url.port || 3306),
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
-    database: decodeURIComponent(url.pathname.slice(1)),
+    database: decodeURIComponent(
+      url.pathname.slice(1)
+    ),
 
     connectionLimit: 5,
     connectTimeout: 15000,
@@ -36,11 +46,18 @@ function createPrismaClient() {
     idleTimeout: 300,
     timezone: "+00:00",
 
-    ssl: {
-      ca: readFileSync(certificatePath, "utf8"),
-      rejectUnauthorized: true,
-      minVersion: "TLSv1.2",
-    },
+    ...(testMode
+      ? {}
+      : {
+          ssl: {
+            ca: readFileSync(
+              certificatePath,
+              "utf8"
+            ),
+            rejectUnauthorized: true,
+            minVersion: "TLSv1.2" as const,
+          },
+        }),
   });
 
   return new PrismaClient({
@@ -52,13 +69,19 @@ function createPrismaClient() {
   });
 }
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
+const globalForPrisma =
+  globalThis as unknown as {
+    prisma: PrismaClient | undefined;
+  };
 
-export const prisma =
-  globalForPrisma.prisma ?? createPrismaClient();
+export const prisma = testMode
+  ? createPrismaClient()
+  : globalForPrisma.prisma ??
+    createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") {
+if (
+  !testMode &&
+  process.env.NODE_ENV !== "production"
+) {
   globalForPrisma.prisma = prisma;
 }
