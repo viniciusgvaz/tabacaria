@@ -412,3 +412,71 @@ Não realizar merge com a main antes da conclusão e validação da EPIC-02.
 - TASK-029 e TASK-030.
 
 Não realizar merge com a main antes da conclusão da EPIC-02.
+
+## Atualização de continuidade — Nicolas — 07/12/2026
+
+### Implementações realizadas
+
+- Aplicação das migrations no MySQL local.
+- Validação das 26 tabelas.
+- Separação dos testes unitários e de integração.
+- Configuração do executor Vitest de integração.
+- Implementação dos testes de proteção do banco.
+- Implementação dos testes de persistência.
+- Implementação dos testes de integridade referencial.
+- Implementação dos testes de commit.
+- Implementação dos testes de rollback.
+- Implementação dos testes de consultas de auditoria.
+- Validação da autorização utilizando RBAC real.
+- Consolidação dos testes de integração.
+- Atualização da documentação técnica.
+
+### Resultados
+
+- 378 testes unitários e de componentes aprovados.
+- 46 testes de integração aprovados.
+- Total: 424 testes automatizados.
+- TypeScript sem erros.
+- ESLint sem erros.
+- Zero usuários fictícios residuais.
+- Zero registros de auditoria residuais.
+
+### Ambiente
+
+- Docker Desktop.
+- MySQL 8.4.
+- Container tabacaria-mysql-test.
+- Porta local 3307.
+- Database tabacaria_test.
+- Prisma ORM.
+- Vitest 5.1.2.
+
+### Comandos de continuidade
+
+    docker compose -f docker-compose.test.yml up -d
+    npx vitest run
+    npm run test:integration
+    npm run typecheck
+    npm run lint
+
+### Status
+
+TASK-028.10 concluída.
+
+TASK-028.11 em finalização.
+
+Branch: feature/database-authentication.
+
+### Pendências
+
+- Validar e publicar as alterações de documentação.
+- Encerrar formalmente a TASK-028.
+- TASK-029: validação integrada da EPIC-02.
+- TASK-030: commit final e merge.
+- Validação da autenticação com Supabase real.
+
+Não utilizar o banco de desenvolvimento do Railway
+para testes destrutivos.
+
+Não realizar merge com a main antes da conclusão
+e validação da EPIC-02.

@@ -26,4 +26,128 @@ Vitest (unitários e integração), React Testing Library (componentes), Playwri
 | TST-020 | Temas, teclado, mobile e desktop sem overflow                  | 018,029 |
 | TST-021 | Sentry não recebe PII, tokens ou credenciais                   | 042     |
 
-Nenhum teste executado ainda. Cada tarefa deverá ligar requisitos e critérios existentes a casos concretos e evidência de execução.
+
+## Estratégia de execução implementada
+
+Os testes automatizados estão separados em:
+
+- tests/unit/: testes unitários.
+- tests/components/: testes de componentes.
+- tests/integration/: testes com MySQL real.
+- tests/e2e/: testes end-to-end.
+
+### Testes unitários e de componentes
+
+Configuração: vitest.config.mts.
+
+Ambiente: jsdom.
+
+Comando:
+
+    npx vitest run
+
+Os testes unitários não executam a suíte de integração
+nem dependem do banco de dados MySQL.
+
+### Testes de integração
+
+Configuração: vitest.integration.config.mts.
+
+Ambiente: Node.js.
+
+Banco de dados: MySQL 8.4 executado em Docker.
+
+Comando:
+
+    npm run test:integration
+
+Características:
+
+- Carregamento obrigatório do .env.test.
+- Validação do endereço do banco de testes.
+- Bloqueio de conexões remotas em modo de testes.
+- Execução sequencial dos arquivos.
+- Utilização do Prisma Client real.
+- Limpeza seletiva dos registros criados.
+- Encerramento das conexões ao final da execução.
+- Identificadores UUID exclusivos para os dados de teste.
+- Banco reservado exclusivamente à execução dos testes.
+
+Nos testes de consultas de auditoria, a identidade
+autenticada é simulada. A autorização, o RBAC,
+a persistência e as consultas são reais.
+
+## Cobertura funcional da auditoria
+
+| Categoria | Testes aprovados |
+| --- | ---: |
+| Ambiente MySQL | 5 |
+| Persistência da auditoria | 7 |
+| Integridade referencial | 6 |
+| Commit de transações | 4 |
+| Rollback de transações | 5 |
+| Consultas de auditoria | 19 |
+| Total de integração | 46 |
+
+Cenários validados:
+
+- Conexão real com MySQL.
+- Isolamento do banco de testes.
+- Aplicação das migrations.
+- Existência das 26 tabelas esperadas.
+- Persistência de eventos de auditoria.
+- Sanitização de metadados.
+- Eventos anônimos.
+- Integridade de chaves estrangeiras.
+- Restrição de exclusão de usuários vinculados.
+- Commit e rollback de transações.
+- Filtros individuais e combinados.
+- Paginação.
+- Ordenação determinística.
+- Consulta por identificador.
+- Bloqueio de usuários não autenticados.
+- Bloqueio de usuários inativos.
+- Bloqueio de funcionários sem permissão.
+- Autorização anterior à validação dos parâmetros.
+- Proteção dos dados pessoais do usuário.
+- Registro de tentativas de acesso não autorizado.
+
+## Validação consolidada — 07/12/2026
+
+| Validação | Resultado |
+| --- | ---: |
+| Suítes unitárias e componentes | 15 |
+| Testes unitários e componentes | 378 |
+| Suítes de integração | 6 |
+| Testes de integração | 46 |
+| Total de suítes | 21 |
+| Total de testes aprovados | 424 |
+| Erros TypeScript | 0 |
+| Erros ESLint | 0 |
+| Usuários fictícios residuais | 0 |
+| Registros de auditoria residuais | 0 |
+
+As violações de chave estrangeira exibidas durante
+os testes negativos são intencionais.
+
+## Comandos de validação
+
+    npx vitest run
+    npm run test:integration
+    npm run typecheck
+    npm run lint
+
+## Pendências
+
+- Validação integrada com Supabase Auth real.
+- Execução consolidada dos testes E2E aplicáveis.
+- Validação de build e preview.
+- Medição formal da cobertura de código.
+- Validação dos cenários comerciais ainda não implementados.
+
+As metas de cobertura global e de branches críticos
+permanecem como objetivos, não como resultados comprovados.
+
+TASK-028.9: concluída.
+TASK-028.10: concluída.
+TASK-029: pendente.

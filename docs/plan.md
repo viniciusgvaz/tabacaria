@@ -1,6 +1,10 @@
 # Plano inicial — Task Breakdown
 
-Sequência proposta, sem estimativas ou implementação executada. Cada tarefa exige requisitos, critérios, testes e revisão antes de merge.
+Sequência originalmente proposta para o desenvolvimento.
+O acompanhamento detalhado da implementação está registrado
+nas EPICs e tarefas executadas, conforme a seção de progresso.
+Cada tarefa exige requisitos, critérios, testes e revisão antes
+do merge.
 
 | ID       | Entrega                                                      | Depende de          | Decisões            |
 | -------- | ------------------------------------------------------------ | ------------------- | ------------------- |
@@ -24,3 +28,93 @@ Sequência proposta, sem estimativas ou implementação executada. Cada tarefa e
 ## Definition of Done
 
 Código alinhado à especificação, validação server-side, testes aplicáveis aprovados, documentação atualizada, sem segredos, revisão de migrations, preview aprovado. Gate manual antes do merge. Pendências transversais: prazos de retenção/token, compatibilidade e custos de provedores, política de produtos restritos, design final, CEP, metas de desempenho, RPO/RTO, autorização Realtime anônima.
+
+## Acompanhamento da execução
+
+Atualização: 07/12/2026.
+
+A numeração do planejamento inicial foi detalhada
+em EPICs e tarefas de implementação.
+
+Os identificadores da tabela inicial permanecem
+como referência histórica do planejamento.
+
+### EPIC-01 — Foundation
+
+Status: concluída.
+
+- Total de tarefas: 14.
+- Tarefas concluídas: 14.
+- Progresso: 100%.
+
+### EPIC-02 — Database & Authentication
+
+| Tarefa | Entrega | Status |
+| --- | --- | --- |
+| TASK-015 | Branch de implementação | Concluída |
+| TASK-016 | Railway | Concluída |
+| TASK-017 | Prisma ORM | Concluída |
+| TASK-018 | Conexão com banco | Concluída |
+| TASK-019 | Schema relacional | Concluída |
+| TASK-020 | Migrations | Concluída |
+| TASK-021 | Seed inicial | Concluída |
+| TASK-022 | Supabase Auth | Concluída |
+| TASK-023 | Integração de autenticação | Concluída |
+| TASK-024 | Login | Concluída |
+| TASK-025 | Recuperação de senha | Concluída |
+| TASK-026 | RBAC | Concluída |
+| TASK-027 | Proteção de rotas | Concluída |
+| TASK-028 | Auditoria | Documentação em andamento |
+| TASK-029 | Validação integrada | Pendente |
+| TASK-030 | Commit final e merge | Pendente |
+
+### TASK-028 — Auditoria
+
+- Serviço de auditoria implementado.
+- Sanitização implementada.
+- Validação de eventos implementada.
+- Auditoria de autenticação integrada.
+- Auditoria de autorização integrada.
+- Consultas administrativas implementadas.
+- Testes unitários aprovados.
+- Testes de integração aprovados.
+
+| Subtarefa | Status |
+| --- | --- |
+| TASK-028.9 | Concluída |
+| TASK-028.10 | Concluída |
+| TASK-028.11 | Em andamento |
+
+### TASK-028.10 — Testes de integração
+
+| Subtarefa | Entrega | Status |
+| --- | --- | --- |
+| 028.10.1 | Preparação do ambiente | Concluída |
+| 028.10.2 | Persistência | Concluída |
+| 028.10.3 | Integridade referencial | Concluída |
+| 028.10.4 | Commit de transações | Concluída |
+| 028.10.5 | Rollback de transações | Concluída |
+| 028.10.6 | Consultas de auditoria | Concluída |
+| 028.10.7 | Consolidação | Concluída |
+
+### Evidências
+
+- 378 testes unitários e de componentes.
+- 46 testes de integração.
+- 424 testes automatizados aprovados.
+- TypeScript sem erros.
+- ESLint sem erros.
+- Nenhum dado fictício residual de usuário
+  ou auditoria no banco de testes.
+
+### Próximas etapas
+
+1. Finalizar a documentação da auditoria.
+2. Encerrar a TASK-028.
+3. Publicar as alterações na branch de desenvolvimento.
+4. Executar a TASK-029.
+5. Executar a TASK-030.
+6. Realizar merge autorizado na main.
+
+O merge permanece condicionado à validação
+integral da EPIC-02.
