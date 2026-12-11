@@ -1,262 +1,31 @@
-
 # Infraestrutura e deploy
 
-## 1. Arquitetura de infraestrutura
+Versão 0.4 — 11/12/2026 — proposta de consolidação SAAS-002. DEC-045 a DEC-061 orientam o escopo; detalhes novos requerem revisão. Não representa implementação ou aprovação de PR.
 
-- Vercel: aplicação Next.js com Node runtime.
-- Railway: banco de dados MySQL.
-- Supabase: Auth, Storage e Realtime.
-- Inngest: processamento de jobs.
-- Sentry: observabilidade.
-- Docker: ambiente local de testes de integração.
-- GitHub: versionamento e colaboração.
+## Ambientes
+Vercel Node, Railway MySQL, Supabase Auth/Storage/Realtime, Inngest, Sentry. Desenvolvimento independente por colaborador, teste MySQL descartável, staging separado e produção isolada. Nenhum preview usa banco de produção. Preservar configuração TLS estrita e CA existentes; não alterar serviços remotos nesta fase.
 
-A arquitetura prevê ambientes isolados de
-development, preview/staging e production.
+## Configuração e operação
+Conferir `.env.example`, package.json e configuração Prisma; segredos locais/gerenciador de deploy, nunca no Git. Separar credenciais e projetos por ambiente; privilégios mínimos, rotação e logs sanitizados. Backups e restauração ensaiada, RPO/RTO a aprovar. Health mínimo público sem segredos e diagnóstico protegido para SUPER_ADMIN. Confirmar quotas, custos, SMTP e regiões antes do release.
 
-Bancos de desenvolvimento e produção não devem ser
-utilizados em testes destrutivos.
+## Pipeline proposto
+PR para branch SaaS: lint, typecheck, unitários, integração DB descartável, build e E2E conforme tarefa. Configurar GitHub Actions após verificar comandos e permissões; bloquear segredos de produção no CI. Não presumir proteções ativas. Migrations por processo controlado, nunca por cada invocação serverless. Backup e rollback de código/schema planejados separadamente. Deploy de produção apenas após gates e PR autorizado para main.
 
-## 2. Status da infraestrutura
+## Pendências
+Acesso a provedores, configuração CI, políticas de branch, custos, observabilidade, recuperação e limites técnicos. TASK-029 antiga permanece suspensa, seus testes reais entram no gate de homologação.
 
-| Componente | Status |
-| --- | --- |
-| Railway MySQL | Desenvolvimento configurado |
-| Supabase Auth | Configurado em desenvolvimento |
-| Docker Desktop | Configurado e validado |
-| MySQL local | Configurado e validado |
-| Prisma ORM | Configurado e validado |
-| Vitest | Configurado e validado |
-| GitHub | Configurado |
-| Vercel | Validação de deploy pendente |
-| Supabase Storage | Implementação futura |
-| Supabase Realtime | Implementação futura |
-| Inngest | Implementação futura |
-| Sentry | Implementação futura |
+## Referência histórica v0.3 (não normativa)
 
-## 3. Variáveis de ambiente
+As regras abaixo são histórico do ZIP original, não contratos vigentes. Em conflito, aplicar a seção v0.4; não implementar itens comerciais sem validação de elegibilidade.
 
-Variáveis atuais ou previstas:
+# Infraestrutura e deploy
+Vercel (Next.js Node runtime), Railway (MySQL), Supabase (Auth/Storage/Realtime), Inngest (jobs), Sentry (observabilidade). Proposta: development, preview/staging e production isolados. Não usar banco real em previews/testes.
 
-- DATABASE_URL
-- DATABASE_MODE
-- NEXT_PUBLIC_APP_URL
-- NEXT_PUBLIC_SUPABASE_URL
-- NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-- SUPABASE_SECRET_KEY
-- APP_SECRET
-- INNGEST_EVENT_KEY
-- INNGEST_SIGNING_KEY
-- SENTRY_DSN
-- NEXT_PUBLIC_SENTRY_DSN
-- SENTRY_AUTH_TOKEN
+## Configuração
+DATABASE_URL; NEXT_PUBLIC_APP_URL; NEXT_PUBLIC_SUPABASE_URL; NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY; SUPABASE_SECRET_KEY; INNGEST_EVENT_KEY; INNGEST_SIGNING_KEY; APP_SECRET; SENTRY_DSN; NEXT_PUBLIC_SENTRY_DSN; SENTRY_AUTH_TOKEN (build, se necessário). Nomes finais dependem do SDK. Somente valores públicos com NEXT_PUBLIC_. Versionar .env.example, nunca segredos.
 
-Somente valores públicos devem utilizar NEXT_PUBLIC_.
+## Deploy
+GitHub branches feature/fix; executar manualmente lint, typecheck, unit/integration/E2E e build; validar preview; revisar migrations; merge main dispara deploy. Sem GitHub Actions. Migrations de produção controladas, compatíveis com versão anterior, não disparadas por toda função serverless. Backup antes de mudanças críticas; rollback de código não reverte automaticamente schema.
 
-Os nomes das variáveis de serviços ainda não
-implementados devem ser revisados conforme os SDKs.
-
-Arquivos:
-
-- .env.example: modelo versionado.
-- .env.local: ambiente de desenvolvimento.
-- .env.test: ambiente local de testes.
-
-Credenciais reais não devem ser versionadas.
-
-## 4. Banco de desenvolvimento
-
-O banco MySQL hospedado no Railway utiliza:
-
-- Prisma ORM.
-- Adaptador PrismaMariaDb.
-- TLS com validação de certificado CA.
-- Certificado em certs/mysql-ca.pem.
-- Validação estrita do certificado.
-- TLS mínimo 1.2 no cliente da aplicação.
-
-Arquivos relacionados:
-
-- prisma7.config.ts
-- prisma/schema.prisma
-- prisma/migrations/
-- src/lib/prisma.ts
-- src/lib/database-config.ts
-
-## 5. Ambiente de integração local
-
-O ambiente de testes não depende das credenciais
-do Railway ou do Supabase.
-
-### Requisitos
-
-- Node.js compatível com o projeto.
-- npm.
-- Docker Desktop.
-- Git.
-- Espaço suficiente em disco.
-
-### Banco de testes
-
-| Configuração | Valor |
-| --- | --- |
-| Imagem | mysql:8.4 |
-| Container | tabacaria-mysql-test |
-| Host | 127.0.0.1 |
-| Porta | 3307 |
-| Database | tabacaria_test |
-| Usuário | tabacaria_test |
-| Compose | docker-compose.test.yml |
-
-O acesso é limitado à interface local pelo
-mapeamento de porta do Docker.
-
-O volume Docker mantém os dados entre reinicializações.
-
-O banco deve ser reservado exclusivamente aos testes
-durante a execução das suítes de integração.
-
-### Preparação
-
-Instalar as dependências:
-
-    npm ci
-
-Iniciar o MySQL:
-
-    docker compose -f docker-compose.test.yml up -d
-
-Verificar o container:
-
-    docker compose -f docker-compose.test.yml ps
-
-Criar o arquivo .env.test com DATABASE_URL apontando
-para o banco local, utilizando as credenciais
-descartáveis definidas no Docker Compose.
-
-### Configuração do Prisma
-
-No PowerShell:
-
-    $env:DATABASE_MODE = "test"
-
-Gerar o Prisma Client:
-
-    npx prisma generate --config prisma7.config.ts
-
-Conferir obrigatoriamente o banco de destino:
-
-    npx prisma migrate status --config prisma7.config.ts
-
-O endereço deve ser 127.0.0.1:3307 e o nome
-do banco deve ser tabacaria_test.
-
-Aplicar as migrations existentes:
-
-    npx prisma migrate deploy --config prisma7.config.ts
-
-Remover a variável temporária:
-
-    Remove-Item Env:DATABASE_MODE
-
-Executar os testes:
-
-    npm run test:integration
-
-### Migrations validadas
-
-- 0_init
-- 1_password_recovery
-
-Estrutura validada: 26 tabelas, incluindo
-_prisma_migrations.
-
-### Encerramento do ambiente
-
-    docker compose -f docker-compose.test.yml stop
-
-Esse comando interrompe o container sem excluir
-o volume de dados.
-
-## 6. Segurança do ambiente de testes
-
-O modo DATABASE_MODE=test valida:
-
-- Protocolo MySQL.
-- Host local.
-- Porta esperada.
-- Nome do banco.
-- Usuário esperado.
-- Ausência de parâmetros inesperados na URL.
-
-Conexões incompatíveis são bloqueadas.
-
-O modo de testes é proibido em produção.
-
-A configuração local dispensa o certificado CA
-exclusivamente no modo de testes validado.
-
-O ambiente remoto mantém a exigência de TLS.
-
-Nunca executar migrations ou testes destrutivos sem
-confirmar previamente o banco de destino.
-
-## 7. Deploy
-
-Fluxo definido pela DEC-041:
-
-- Desenvolvimento em branches feature/fix.
-- Validação manual dos testes.
-- Revisão de lint e typecheck.
-- Execução dos testes E2E aplicáveis.
-- Validação de build.
-- Revisão das migrations.
-- Validação do preview.
-- Merge autorizado na main.
-- Deploy.
-
-Não utilizar GitHub Actions nesta etapa.
-
-Migrations de produção devem ser controladas e
-compatíveis com a versão anterior.
-
-Não executar migrations automaticamente a cada
-invocação de funções serverless.
-
-Realizar backup antes de alterações críticas.
-
-Rollback de código não reverte automaticamente
-o schema do banco de dados.
-
-## 8. Verificações pendentes
-
-- Plano comercial e limites da Vercel.
-- Limites de execução e upload.
-- Pooling e proximidade das regiões.
-- Cotas e custos dos provedores.
-- Validação completa de SMTP.
-- Backup e teste de restauração.
-- Definição de RPO e RTO.
-- Upload temporário privado.
-- Processamento de imagens.
-- Endpoint de health sem segredos.
-- Alertas de disponibilidade.
-- Monitoramento de falhas de auditoria.
-- Revisão das permissões do banco de dados.
-- Política de rotação de credenciais.
-
-## 9. Evidências de validação
-
-Data: 07/12/2026.
-
-- Docker Desktop operacional.
-- Container MySQL saudável.
-- Prisma Client conectado ao banco local.
-- Duas migrations aplicadas.
-- 26 tabelas verificadas.
-- 46 testes de integração aprovados.
-- Nenhum registro fictício residual de usuário
-  ou auditoria após a execução.
-
-A validação completa dos serviços externos
-e do ambiente de produção permanece pendente.
+## Verificações prévias
+Confirmar plano comercial Vercel, limites de execução/upload, TLS e acesso externo MySQL Railway, pooling e regiões próximas, cotas Supabase/Inngest/Sentry, SMTP e custos. Backup com teste de restauração; RPO/RTO ainda pendentes. Upload direto temporário privado e processamento em lotes se necessário. Endpoint health sem segredos; alertas e verificação externa de disponibilidade a configurar. Nenhum provedor contratado ou testado nesta entrega.

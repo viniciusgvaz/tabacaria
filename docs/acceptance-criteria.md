@@ -1,3 +1,65 @@
+# Critérios de aceitação
+
+Versão 0.4 — 11/12/2026 — proposta de consolidação SAAS-002. DEC-045 a DEC-061 orientam o escopo; detalhes novos requerem revisão. Não representa implementação ou aprovação de PR.
+
+## Critérios SaaS (propostos, não executados)
+Cada cenário usa fixtures fictícias de lojas A/B. Critérios positivos devem ser acompanhados de tentativa sem sessão, vínculo revogado e ID cruzado quando aplicável.
+
+| ID | Requisito | Dado / quando / então (resultado observável) |
+|---|---|---|
+| CA-032 | RF-032 | Dois estabelecimentos distintos possuem IDs diferentes; slug repetido é rejeitado. |
+| CA-033 | RF-033 | Alterar slug ou ID para loja sem vínculo não concede acesso. |
+| CA-034 | RF-034 | Consulta e alteração com ID de outro tenant não retornam nem modificam dados. |
+| CA-035 | RF-035 | Evento, cache ou mídia privada de A não é entregue a B. |
+| CA-036 | RF-036 | Pagamento não remove suspensão administrativa e publicação não ativa assinatura. |
+| CA-037 | RF-037 | Sessão válida sem perfil ativo não autoriza acesso. |
+| CA-038 | RF-038 | Papel antigo ou desconhecido não concede privilégio automaticamente. |
+| CA-039 | RF-039 | Sessão sem nível MFA exigido não acessa API administrativa global. |
+| CA-040 | RF-040 | Zero, um e dois vínculos produzem respectivamente bloqueio, acesso direto e seleção. |
+| CA-041 | RF-041 | Após revogação, a próxima operação protegida falha. |
+| CA-042 | RF-042 | Solicitação registrada não autoriza painel. |
+| CA-043 | RF-043 | OWNER não aprova solicitação nem cria tenant global. |
+| CA-044 | RF-044 | Rejeição não cria vínculo; aprovação duplicada não duplica loja. |
+| CA-045 | RF-045 | Falha no convite fica recuperável sem conceder acesso indevido. |
+| CA-046 | RF-046 | Loja em configuração não é publicada automaticamente. |
+| CA-047 | RF-047 | Mudança de preço não altera cobrança histórica. |
+| CA-048 | RF-048 | Criações concorrentes não geram duas assinaturas vigentes. |
+| CA-049 | RF-049 | Reexecução da geração não duplica competência. |
+| CA-050 | RF-050 | OWNER não confirma pagamento; repetição não duplica recebimento. |
+| CA-051 | RF-051 | OWNER A não consulta cobrança de B. |
+| CA-052 | RF-052 | Job repetido preserva resultado e não duplica notificações. |
+| CA-053 | RF-053 | Reativação financeira não remove bloqueio de segurança. |
+| CA-054 | RF-054 | Correção mantém lançamento original e autoria. |
+| CA-055 | RF-055 | Apenas SUPER_ADMIN altera política global. |
+| CA-056 | RF-056 | Exceção em A não altera limite de B. |
+| CA-057 | RF-057 | Painel reflete política efetiva e contagem do tenant. |
+| CA-058 | RF-058 | Duas criações no último espaço não ultrapassam limite; redução não apaga registros. |
+| CA-059 | RF-059 | Contagem distingue lojas ativas, suspensas e em configuração. |
+| CA-060 | RF-060 | Recebimentos e receita recorrente são distintos e conciliáveis. |
+| CA-061 | RF-061 | Mudança autorizada é auditada e respeita transições. |
+| CA-062 | RF-062 | Painel indica dependências indisponíveis sem credenciais. |
+| CA-063 | RF-063 | OWNER não acessa configuração ou auditoria global. |
+| CA-064 | RF-064 | Dados de B não integram indicadores de A. |
+| CA-065 | RF-065 | Mutação de recurso de outro tenant falha. |
+| CA-066 | RF-066 | Painel mostra apenas cobrança e limites da loja selecionada. |
+| CA-067 | RF-067 | Eventos globais e de outros tenants não aparecem. |
+| CA-068 | RF-068 | Slug reservado ou duplicado é rejeitado. |
+| CA-069 | RF-069 | Alteração de marca de A não modifica B. |
+| CA-070 | RF-070 | Loja não elegível ou suspensa não tem vitrine comercial ativa. |
+| CA-071 | RF-071 | Resposta pública não contém dados privados ou itens inelegíveis. |
+| CA-072 | RF-072 | Mutação crítica e auditoria persistem juntas ou falham juntas. |
+| CA-073 | RF-073 | Tokens e segredos ausentes; OWNER não vê auditoria global. |
+| CA-074 | RF-074 | Job duplicado ou atrasado não duplica efeitos nem cruza tenant. |
+| CA-075 | RF-075 | Evento de A não chega a B; reconexão consulta estado oficial. |
+
+## Revisão de critérios antigos
+CA-010 e CA-031 passam a verificar OWNER autorizado versus identidade sem vínculo; CA-017 verifica bloqueio de conteúdo inelegível, não mera presença de aviso. CA-019 depende da decisão de temas. Demais critérios mantêm IDs, com fixtures do tenant e gate de elegibilidade. RNF-001–012 exigem evidência de acessibilidade, segurança, concorrência, backup/restauração, integridade e CI.
+
+
+## Referência histórica v0.3 (não normativa)
+
+As regras abaixo são histórico do ZIP original, não contratos vigentes. Em conflito, aplicar a seção v0.4; não implementar itens comerciais sem validação de elegibilidade.
+
 # Critérios de aceitação iniciais
 
 Versão 0.3 — 30/11/2026 — rascunho para validação. As 42 decisões estão aprovadas; detalhes complementares não constituem aprovação automática.
