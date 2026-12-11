@@ -1,3 +1,43 @@
+# Regras de negócio
+
+Versão 0.4 — 11/12/2026 — proposta de consolidação SAAS-002. DEC-045 a DEC-061 orientam o escopo; detalhes novos requerem revisão. Não representa implementação ou aprovação de PR.
+
+## Regras SaaS propostas
+- RN-025: cada loja é um tenant; storeId interno imutável; slug público único, não é autorização.
+- RN-026: vínculo ativo e papel validados no servidor; SUPER_ADMIN global não equivale a OWNER.
+- RN-027: aprovação de cadastro é idempotente; convite externo recuperável; nenhum acesso antes da verificação.
+- RN-028: uma assinatura vigente por loja; preço acordado e valores históricos preservados.
+- RN-029: cobrança única por assinatura e competência; moeda exata e vencimento em fuso definido.
+- RN-030: confirmação manual exclusiva do SUPER_ADMIN; correção por lançamento compensatório auditado.
+- RN-031: tolerância e suspensão automáticas dependem de política aprovada; extensão administrativa tem data de término.
+- RN-032: pagamento não remove bloqueio administrativo/de segurança.
+- RN-033: publicação exige estado operacional elegível e conteúdo permitido; despublicação invalida cache.
+- RN-034: suspensão impede novas operações comerciais; consulta de assinatura/histórico conforme política; resposta pública genérica.
+- RN-035: limite efetivo = exceção válida ou padrão; validar atomicamente operações de crescimento.
+- RN-036: redução de limite não exclui dados; bloqueia crescimento até adequação.
+- RN-037: auditoria crítica e mutação na mesma transação; escopo PLATFORM ou STORE.
+- RN-038: jobs idempotentes com tenant explícito; atraso não libera ações indevidas.
+- RN-039: cancelamento não implica exclusão imediata; exportação e retenção sob política aprovada.
+- RN-040: operações e conteúdo comercial bloqueados por padrão até validação de elegibilidade.
+
+## Estados candidatos — validar antes de implementar
+| Agregado | Estados | Transições / guardas |
+|---|---|---|
+| Solicitação | PENDING, APPROVED, REJECTED | decisão administrativa auditada; aprovação repetida sem duplicação |
+| Loja | ONBOARDING, ACTIVE, SUSPENDED, CANCELED | ativação após configuração/condições; suspensão com motivo interno; reativação só sem bloqueios; cancelamento sob política |
+| Assinatura | PENDING, ACTIVE, PAST_DUE, SUSPENDED, CANCELED | confirmação válida, vencimento, tolerância, regularização; cancelamento sob política |
+| Publicação | DRAFT, PUBLISHED | OWNER autorizado; elegibilidade verificada em toda leitura pública |
+
+## Parâmetros ainda não aprovados
+Tolerância candidata de 7 dias; lembretes antes/depois do vencimento; preço e quotas indefinidos; retenção e recuperação dependem de política. Não codificar valores como decisão definitiva. Métricas: MRR soma mensalidades recorrentes elegíveis; recebimento soma pagamentos confirmados líquidos de correções; critérios de churn e inadimplência a validar.
+
+## Regras legadas
+RN-001 a RN-024 mantêm seus IDs; aplicar isolamento a todas, RN-015 e RN-024 requerem avaliação legal e bloqueio por padrão; operações comerciais não liberadas ficam condicionadas. RN-022 passa a SKU único por tenant.
+
+## Referência histórica v0.3 (não normativa)
+
+As regras abaixo são histórico do ZIP original, não contratos vigentes. Em conflito, aplicar a seção v0.4; não implementar itens comerciais sem validação de elegibilidade.
+
 # Regras de negócio — propostas detalhadas
 
 Versão 0.3 — 30/11/2026 — rascunho para validação. As 42 decisões estão aprovadas; detalhes complementares não constituem aprovação automática.
@@ -20,7 +60,6 @@ Versão 0.3 — 30/11/2026 — rascunho para validação. As 42 decisões estão
 - RN-016: Dados pessoais são anonimizados conforme política de retenção aprovada, preservando agregados comerciais.
 
 ## Complementos propostos
-
 - RN-017: Sessão temporária do carrinho; SessionStorage é candidato, sem dados pessoais persistentes.
 - RN-018: CEP não comprova endereço; validar bairro, cidade e UF e calcular frete no servidor.
 - RN-019: Eventos de notificação deduplicados; recuperar após reconexão; som sujeito ao navegador.

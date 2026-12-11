@@ -1,41 +1,18 @@
 # Especificação funcional
 
-Versão 0.3 — 30/11/2026 — rascunho para validação. As 42 decisões estão aprovadas; detalhes complementares não constituem aprovação automática.
+Versão 0.4 — 11/12/2026 — proposta de consolidação SAAS-002. DEC-045 a DEC-061 orientam o escopo; detalhes novos requerem revisão. Não representa implementação ou aprovação de PR.
 
-## Jornada pública
+## Escopo e jornadas
+- Institucional: apresentação, plano único, solicitação pública, aprovação administrativa e convite; nenhuma promoção de privilégio por cadastro público.
+- SUPER_ADMIN: login e MFA, dashboard global, solicitações, cadastro manual, assinatura, cobrança, limites, estados e auditoria global. Sem acesso comercial irrestrito.
+- OWNER: login global, seleção de loja quando houver mais de um vínculo ativo; gestão interna do tenant, catálogo elegível, estoque, marca, horários, assinatura, limites e auditoria comercial.
+- Público: vitrine responsiva por slug sem conta, somente conteúdo autorizado. Operações comerciais condicionadas a validação legal e de canal; não habilitar por padrão.
 
-Catálogo → seleção de variantes → carrinho → identificação → entrega/retirada → preferência de pagamento → validação no servidor → registro e reserva → link de acompanhamento e redirecionamento ao WhatsApp.
+## Modelo operacional
+Uma aplicação compartilhada, estabelecimentos independentes (sem organizações/filiais), MySQL com storeId, Supabase Auth para identidade. Vínculo e papel no servidor; revogação efetiva na próxima operação. Uma assinatura por loja; preço configurável, pagamento manual confirmado pelo SUPER_ADMIN, automação de vencimentos e suspensão. Estado financeiro, operacional e publicação independentes. Layout padronizado, marca básica por estabelecimento; nome e identidade global pendentes.
 
-## Jornada administrativa
+## Compatibilidade e refinamento
+Manter RF/RN existentes e revisar DEC-018 (temas), DEC-016 (elegibilidade), DEC-044 (RBAC substituído por DEC-049). Sem checkout de pagamento do consumidor, API oficial WhatsApp, organizações, filiais, múltiplos planos ou domínios personalizados. Parâmetros antigos de mídia, reserva, CEP e interface são propostas; não aprovar implicitamente. Ver requirements, business-rules, architecture, data-model, api-contracts e acceptance-criteria.
 
-Autenticação → dashboard → pedidos, produtos, categorias, estoque, promoções, configurações e usuários conforme papel. Confirmação manual efetiva baixa de estoque.
-
-## Estados propostos
-
-Pendente → Confirmado → Em preparação → Saiu para entrega ou Pronto para retirada → Concluído. Cancelado e Expirado são estados alternativos; reativação de expirado depende de nova validação e política a aprovar.
-
-## Pendências de especificação
-
-Permissões detalhadas; duração inicial da reserva (30 min sugeridos); regras para alteração de preço após expiração; reativação de pedidos; retenção e bases legais; categorias legalmente comercializáveis; política de devolução; critérios de acessibilidade e desempenho; revisão visual da referência.
-
-Ver requirements.md, business-rules.md e acceptance-criteria.md.
-
-## Complementos da interface
-
-- **DEC-018 — Temas claro e escuro:** Interface com alternância de tema e preferência local.
-- **DEC-019 — Navegação híbrida:** Home, catálogo, categorias, detalhe compartilhável, modal/bottom sheet, carrinho lateral desktop e tela cheia mobile, checkout e acompanhamento; navegação inferior mobile.
-- **DEC-020 — Pesquisa dinâmica com filtros:** Buscar por nome, marca e descrição ignorando acentos e caixa; combinar categoria, faixa de preço, disponibilidade e promoção; ordenar por preço, relevância e novidades; limpar filtros.
-- **DEC-021 — Carrinho temporário:** Preservar itens e quantidades na sessão; sem persistência permanente ou reserva antes do pedido.
-- **DEC-022 — Checkout em página única:** Reunir identificação, modalidade, endereço condicional, pagamento, observações e resumo; validar no servidor, registrar e reservar antes do WhatsApp.
-- **DEC-023 — Preenchimento por CEP:** Consultar CEP e preencher rua, bairro, cidade e estado; número manual; permitir correção e fallback manual; validar região.
-- **DEC-024 — Notificações em tempo real:** Central interna, contador, alertas visuais e sonoros de novos pedidos, silenciamento, contagem de reserva, aviso de expiração e alertas de estoque.
-- **DEC-025 — Kanban e listagem:** Alternar visualizações, pesquisar e filtrar por status, período, canal e modalidade, consultar detalhes, destacar expiração e atualizar status.
-- **DEC-026 — Mídias otimizadas:** Upload de múltiplas imagens e por variação, principal e ordenação, logo/favicon/banners, compressão, WebP, redimensionamento, armazenamento em nuvem e lazy loading.
-- **DEC-027 — Categorias e subcategorias:** Hierarquia de dois níveis, edição, ordenação, ativação, nome, descrição, imagem e slug.
-- **DEC-028 — SEO básico:** Título, descrição, favicon, URLs amigáveis e imagem padrão de compartilhamento.
-- **DEC-029 — Web responsiva:** Acesso por navegador em desktop, tablet e celular; sem instalação, PWA ou aplicativos nativos.
-- **DEC-030 — Cadastro manual:** Cadastrar e editar individualmente produtos, variantes, imagens, preços, estoque inicial, categorias, SKU, destaque e limite de estoque baixo; sem importação em massa.
-
-## Parâmetros preliminares, não aprovados isoladamente
-
-30 minutos de reserva; aviso 5 minutos antes; debounce 300 ms; 24 produtos por página; SessionStorage; ViaCEP como candidato; até 6 fotos por produto e 4 por variante, 10 MB por arquivo, 1600 px para fotos, banners 1920×600 desktop e 1080×720 mobile; breakpoints 320/640/1024/1440 px; paleta roxa provisória. Validar na arquitetura e nos testes.
+## Pendências de produto
+Preço, quotas, tolerância, retenção, elegibilidade, transições e matriz fina. Definir condições de ativação e acesso limitado de OWNER suspenso; não expor motivo financeiro ao público. Histórico v0.3 permanece no Git e ZIP original.
